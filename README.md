@@ -56,8 +56,9 @@ These tables are interconnected to ensure proper data flow and consistency acros
 ## Technology Stack
 - C++
 - SQLite
-- wxWidgets (or equivalent GUI framework)
-- libcurl for API integration (SMS service such as Twilio)
+- HTML,CSS,JS
+- libcurl for API integration 
+- SMS Service TWILLIO
 
 ---
 
