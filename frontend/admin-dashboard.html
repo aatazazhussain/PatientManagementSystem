@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - PMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar { transition: all 0.3s; }
+        .dashboard-card { transition: transform 0.3s; }
+        .dashboard-card:hover { transform: translateY(-5px); }
+        .stat-card { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%); }
+        .notification-badge { 
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 0 rgba(239, 68, 68, 0.7);
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="flex">
+        <div class="sidebar w-64 bg-gradient-to-b from-indigo-900 to-indigo-800 text-white min-h-screen p-6">
+            <div class="flex items-center mb-10">
+                <i class="fas fa-heartbeat text-3xl text-emerald-400 mr-3"></i>
+                <h1 class="text-2xl font-bold">MediCare+</h1>
+            </div>
+            
+            <div class="mb-8 p-4 bg-indigo-800 rounded-xl">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-r from-amber-400 to-amber-500 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-user-shield text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold" id="adminName">Loading...</p>
+                        <p class="text-indigo-300 text-sm">Administrator</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="space-y-2">
+                <a href="#" class="block p-3 bg-indigo-700 rounded-xl font-semibold">
+                    <i class="fas fa-tachometer-alt mr-3"></i>Dashboard
+                </a>
+                <a href="manage-patients.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-users mr-3"></i>Manage Patients
+                </a>
+                <a href="manage-doctors.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-user-md mr-3"></i>Manage Doctors
+                </a>
+                <a href="manage-appointmentSlots.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-calendar-alt mr-3"></i>Appointment Slots
+                </a>
+                <a href="receipt.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-receipt mr-3"></i>Generate Receipt
+                </a>
+                <button id="logoutBtn" class="w-full mt-10 p-3 bg-rose-600 hover:bg-rose-700 rounded-xl transition text-left">
+                    <i class="fas fa-sign-out-alt mr-3"></i>Logout
+                </button>
+            </nav>
+            
+            <div class="mt-10 pt-6 border-t border-indigo-700">
+                <p class="text-indigo-300 text-sm">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    System Status: <span class="text-emerald-400 font-semibold">Online</span>
+                </p>
+            </div>
+        </div>
+        
+        <div class="flex-1 p-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Admin Dashboard</h2>
+                    <p class="text-gray-600">Manage your healthcare system efficiently</p>
+                </div>
+                <div class="relative">
+                    <button id="notificationsBtn" class="p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition relative">
+                        <i class="fas fa-bell text-2xl text-indigo-600"></i>
+                        <span id="notificationCount" class="notification-badge absolute -top-1 -right-1 bg-rose-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card text-white p-6 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-indigo-200">Total Patients</p>
+                            <p class="text-3xl font-bold mt-2" id="totalPatients">Loading...</p>
+                        </div>
+                        <i class="fas fa-users text-3xl opacity-80"></i>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-indigo-400 border-opacity-40">
+                        <p class="text-sm"><i class="fas fa-sync-alt text-indigo-300 mr-1"></i>Our Clients</p>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white p-6 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-emerald-200">Active Doctors</p>
+                            <p class="text-3xl font-bold mt-2" id="totalDoctors">Loading...</p>
+                        </div>
+                        <i class="fas fa-user-md text-3xl opacity-80"></i>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-emerald-400 border-opacity-40">
+                        <p class="text-sm"><i class="fas fa-sync-alt text-emerald-300 mr-1"></i>Our Consultants</p>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-amber-500 to-amber-600 text-white p-6 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-amber-200">Today's Appointments</p>
+                            <p class="text-3xl font-bold mt-2" id="todaysAppointments">Loading...</p>
+                        </div>
+                        <i class="fas fa-calendar-day text-3xl opacity-80"></i>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-amber-400 border-opacity-40">
+                        <p class="text-sm"><i class="fas fa-sync-alt text-amber-300 mr-1"></i>What we are doing today</p>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-rose-500 to-rose-600 text-white p-6 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-rose-200">Pending Payments</p>
+                            <p class="text-3xl font-bold mt-2" id="pendingPayments">Loading...</p>
+                        </div>
+                        <i class="fas fa-dollar-sign text-3xl opacity-80"></i>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-rose-400 border-opacity-40">
+                        <p class="text-sm"><i class="fas fa-sync-alt text-rose-300 mr-1"></i>need to send remainder</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Recent Patients</h3>
+                        <a href="manage-patients.html" class="text-indigo-600 font-semibold hover:text-indigo-800 transition">View All →</a>
+                    </div>
+                    <div id="recentPatients" class="space-y-4">
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                            <p>Loading recent patients...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Today's Appointments</h3>
+                        <a href="manage-appointmentSlots.html" class="text-indigo-600 font-semibold hover:text-indigo-800 transition">Manage →</a>
+                    </div>
+                    <div id="todaysSchedule" class="space-y-4">
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                            <p>Loading today's appointments...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-200">
+                        <h4 class="font-bold text-gray-700 mb-4">Quick Actions</h4>
+                        <div class="grid grid-cols-2 gap-3">
+                            <a href="manage-patients.html" class="dashboard-card bg-gradient-to-r from-indigo-50 to-indigo-100 border border-indigo-200 p-4 rounded-xl text-center hover:shadow-md transition">
+                                <i class="fas fa-user-plus text-2xl text-indigo-600 mb-2"></i>
+                                <p class="font-semibold text-indigo-800">Add Patient</p>
+                            </a>
+                            <a href="manage-appointmentSlots.html" class="dashboard-card bg-gradient-to-r from-emerald-50 to-emerald-100 border border-emerald-200 p-4 rounded-xl text-center hover:shadow-md transition">
+                                <i class="fas fa-calendar-plus text-2xl text-emerald-600 mb-2"></i>
+                                <p class="font-semibold text-emerald-800">Create Slot</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-2xl p-6">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-2">System Performance</h3>
+                        <p class="text-indigo-200">System Health Report</p>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <div class="flex space-x-2">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold">99.9%</div>
+                                <div class="text-sm text-indigo-300">Uptime</div>
+                            </div>
+                            <div class="text-center px-6 border-l border-r border-indigo-500">
+                                <div class="text-3xl font-bold">10s</div>
+                                <div class="text-sm text-indigo-300">Avg Response</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold">0</div>
+                                <div class="text-sm text-indigo-300">Issues</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notificationsPanel" class="fixed top-0 right-0 w-96 h-full bg-white shadow-2xl transform translate-x-full transition-transform z-40">
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-bold">Notifications</h3>
+                <button id="closeNotifications" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+        </div>
+        <div class="p-4 space-y-4 max-h-[calc(100vh-120px)] overflow-y-auto" id="notificationsList">
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                <p>Loading notifications...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-dashboard.js"></script>
+</body>
+</html>

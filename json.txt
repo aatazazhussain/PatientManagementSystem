@@ -1,0 +1,42 @@
+login response
+{
+    "success": true,
+    "role": "patient",
+    "user_id": 1,
+    "name": "John Doe"
+}
+
+Patient object
+{
+    "id": 1,
+    "email": "patient@email.com",
+    "name": "John Doe",
+    "phone": "1234567890",
+    "address": "123 Street",
+    "role": "patient"
+}
+doctor object
+{
+    "id": 2,
+    "email": "doctor@email.com",
+    "name": "Dr. Smith",
+    "phone": "0987654321",
+    "specialization": "Cardiology",
+    "qualification": "MD",
+    "experience_years": 10,
+    "consultation_fee": 50.00
+}
+appointment_slots
+{
+    "id": 1,
+    "doctor_id": 2,
+    "doctor_name": "Dr. Smith",
+    "slot_date": "2024-01-15",
+    "start_time": "09:00",
+    "end_time": "09:30",
+    "status": "available"
+}
+intial data
+-- Default admin
+INSERT INTO users (email, password, role, name) 
+VALUES ('admin@pms.com', 'admin123', 'admin', 'System Administrator');

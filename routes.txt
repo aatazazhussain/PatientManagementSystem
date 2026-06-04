@@ -1,0 +1,55 @@
+POST /api/login - {email, password} → {success, role, user_id}
+
+POST /api/logout - session destroy
+
+Admin Routes:
+
+GET /api/admin/patients - list all patients
+
+POST /api/admin/patients - create patient
+
+PUT /api/admin/patients/:id - update patient
+
+DELETE /api/admin/patients/:id - delete patient
+
+GET /api/admin/doctors - list doctors
+
+POST /api/admin/doctors - create doctor
+
+PUT /api/admin/doctors/:id - update doctor
+
+DELETE /api/admin/doctors/:id - delete doctor
+
+GET /api/admin/slots - list slots
+
+POST /api/admin/slots - create slot
+
+PUT /api/admin/slots/:id - update slot
+
+DELETE /api/admin/slots/:id - delete slot
+
+POST /api/admin/receipts - generate receipt
+
+GET /api/admin/receipts/:patient_id - get receipts for patient
+
+Patient Routes:
+
+GET /api/patient/profile - get patient profile
+
+PUT /api/patient/profile - update profile
+
+GET /api/patient/medical-history - get medical history
+
+GET /api/patient/doctors - list all doctors
+
+GET /api/patient/available-slots - get available slots
+
+POST /api/patient/appointments - book appointment
+
+GET /api/patient/appointments - get patient appointments
+
+PUT /api/patient/appointments/:id/cancel - cancel appointment
+
+GET /api/patient/receipts - get patient receipts
+
+POST /api/patient/payments - make payment

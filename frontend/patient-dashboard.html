@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - PMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar { transition: all 0.3s; }
+        .dashboard-card { transition: transform 0.3s; }
+        .dashboard-card:hover { transform: translateY(-5px); }
+        .stat-card { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%); }
+        .notification-badge { 
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 0 rgba(239, 68, 68, 0.7);
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .appointment-urgent { border-left: 4px solid #EF4444; background: linear-gradient(90deg, #FEE2E2 0%, #FECACA 100%); }
+        .appointment-confirmed { border-left: 4px solid #10B981; background: linear-gradient(90deg, #D1FAE5 0%, #A7F3D0 100%); }
+        .appointment-pending { border-left: 4px solid #F59E0B; background: linear-gradient(90deg, #FEF3C7 0%, #FDE68A 100%); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="flex">
+        <div class="sidebar w-64 bg-gradient-to-b from-emerald-900 to-emerald-800 text-white min-h-screen p-6">
+            <div class="flex items-center mb-10">
+                <i class="fas fa-heartbeat text-3xl text-amber-400 mr-3"></i>
+                <h1 class="text-2xl font-bold">MediCare+</h1>
+            </div>
+            
+            <div class="mb-8 p-4 bg-emerald-800 rounded-xl">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-r from-amber-400 to-amber-500 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-user text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold" id="patientName">Loading...</p>
+                        <p class="text-emerald-300 text-sm">Patient</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="space-y-2">
+                <a href="#" class="block p-3 bg-emerald-700 rounded-xl font-semibold">
+                    <i class="fas fa-tachometer-alt mr-3"></i>Dashboard
+                </a>
+                <a href="patient-info.html" class="block p-3 hover:bg-emerald-700 rounded-xl transition">
+                    <i class="fas fa-user-circle mr-3"></i>My Profile
+                </a>
+                <a href="appointment.html" class="block p-3 hover:bg-emerald-700 rounded-xl transition">
+                    <i class="fas fa-calendar-check mr-3"></i>Appointments
+                </a>
+                <a href="payment.html" class="block p-3 hover:bg-emerald-700 rounded-xl transition">
+                    <i class="fas fa-credit-card mr-3"></i>Payments
+                </a>
+                <button id="logoutBtn" class="w-full mt-10 p-3 bg-rose-600 hover:bg-rose-700 rounded-xl transition text-left">
+                    <i class="fas fa-sign-out-alt mr-3"></i>Logout
+                </button>
+            </nav>
+            
+            <div class="mt-10 pt-6 border-t border-emerald-700">
+                <p class="text-emerald-300 text-sm">
+                    <i class="fas fa-shield-alt mr-2"></i>
+                    Health Record: <span class="text-amber-400 font-semibold">Protected</span>
+                </p>
+            </div>
+        </div>
+        
+        <div class="flex-1 p-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Patient Dashboard</h2>
+                    <p class="text-gray-600">Welcome to your healthcare portal</p>
+                </div>
+                <div class="flex space-x-4">
+                    <button id="emergencyBtn" class="bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white font-semibold py-3 px-6 rounded-xl transition flex items-center">
+                        <i class="fas fa-ambulance mr-2"></i> Emergency
+                    </button>
+                    <div class="relative">
+                        <button id="notificationsBtn" class="p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition relative">
+                            <i class="fas fa-bell text-2xl text-emerald-600"></i>
+                            <span id="notificationCount" class="notification-badge absolute -top-1 -right-1 bg-rose-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card text-white p-6 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-indigo-200">Upcoming Appointments</p>
+                            <p class="text-3xl font-bold mt-2" id="upcomingAppointments">Loading...</p>
+                        </div>
+                        <i class="fas fa-calendar-check text-3xl opacity-80"></i>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-indigo-400 border-opacity-40">
+                        <p class="text-sm"><i class="fas fa-sync-alt text-indigo-300 mr-1"></i>You need to Visit</p>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white p-6 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-emerald-200">Medical Records</p>
+                            <p class="text-3xl font-bold mt-2" id="medicalRecords">Loading...</p>
+                        </div>
+                        <i class="fas fa-file-medical text-3xl opacity-80"></i>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-emerald-400 border-opacity-40">
+                        <p class="text-sm"><i class="fas fa-sync-alt text-emerald-300 mr-1"></i>Your Medical Record</p>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-amber-500 to-amber-600 text-white p-6 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-amber-200">Pending Payments</p>
+                            <p class="text-3xl font-bold mt-2" id="pendingPayments">Loading...</p>
+                        </div>
+                        <i class="fas fa-dollar-sign text-3xl opacity-80"></i>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-amber-400 border-opacity-40">
+                        <p class="text-sm"><i class="fas fa-sync-alt text-amber-300 mr-1"></i>You need to Pay</p>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-6 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-purple-200">Prescriptions</p>
+                            <p class="text-3xl font-bold mt-2" id="activePrescriptions">Loading...</p>
+                        </div>
+                        <i class="fas fa-prescription-bottle-alt text-3xl opacity-80"></i>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-purple-400 border-opacity-40">
+                        <p class="text-sm"><i class="fas fa-sync-alt text-purple-300 mr-1"></i>Your Prescriptions</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Upcoming Appointments</h3>
+                        <a href="appointment.html" class="text-emerald-600 font-semibold hover:text-emerald-800 transition">View All →</a>
+                    </div>
+                    <div id="appointmentsList" class="space-y-4">
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                            <p>Loading appointments...</p>
+                        </div>
+                    </div>
+                    
+                    <button id="bookAppointmentBtn" class="w-full mt-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-semibold py-3 px-6 rounded-xl transition flex items-center justify-center">
+                        <i class="fas fa-plus-circle mr-2"></i> Book New Appointment
+                    </button>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Recent Medical Activity</h3>
+                        <a href="patient-info.html" class="text-emerald-600 font-semibold hover:text-emerald-800 transition">Details →</a>
+                    </div>
+                    <div id="medicalActivity" class="space-y-4">
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                            <p>Loading medical activity...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Pending Payments</h3>
+                    <div id="pendingPaymentsList" class="space-y-4">
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                            <p>Loading payment information...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-gray-800">Total Due:</span>
+                            <span class="text-2xl font-bold text-rose-600" id="totalDue">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl p-6">
+                    <h3 class="text-xl font-bold mb-6">Quick Health Tips</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <i class="fas fa-heartbeat text-xl mr-4 mt-1"></i>
+                            <div>
+                                <p class="font-semibold">Regular Checkups</p>
+                                <p class="text-emerald-100 text-sm">Schedule regular appointments for preventive care.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-apple-alt text-xl mr-4 mt-1"></i>
+                            <div>
+                                <p class="font-semibold">Balanced Diet</p>
+                                <p class="text-emerald-100 text-sm">Maintain a balanced diet with fruits and vegetables.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-running text-xl mr-4 mt-1"></i>
+                            <div>
+                                <p class="font-semibold">Daily Exercise</p>
+                                <p class="text-emerald-100 text-sm">30 minutes of exercise daily improves cardiovascular health.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="healthTipsBtn" class="w-full mt-6 bg-white bg-opacity-20 hover:bg-opacity-30 text-white py-3 px-4 rounded-xl transition">
+                        <i class="fas fa-lightbulb mr-2"></i> View More Tips
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-8 bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Available Doctors</h3>
+                <div id="availableDoctors" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                        <p>Loading available doctors...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notificationsPanel" class="fixed top-0 right-0 w-96 h-full bg-white shadow-2xl transform translate-x-full transition-transform z-40">
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-bold">Notifications</h3>
+                <button id="closeNotifications" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+        </div>
+        <div class="p-4 space-y-4 max-h-[calc(100vh-120px)] overflow-y-auto" id="notificationsList">
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                <p>Loading notifications...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="emergencyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md fade-in">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-800">Emergency Assistance</h3>
+                    <button id="closeEmergencyModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-r from-rose-500 to-rose-600 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-3xl">
+                        <i class="fas fa-ambulance"></i>
+                    </div>
+                    <p class="text-gray-700 mb-4">This will notify hospital staff immediately for emergency assistance.</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-4">
+                        <p class="font-bold text-rose-800 mb-2">Emergency Contacts</p>
+                        <p class="text-sm text-gray-700">Hospital: (123) 456-7890</p>
+                        <p class="text-sm text-gray-700">Ambulance: 911</p>
+                    </div>
+                    
+                    <button id="confirmEmergencyBtn" class="w-full bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white font-semibold py-3 px-6 rounded-xl transition flex items-center justify-center">
+                        <i class="fas fa-bell mr-2"></i> Request Emergency Assistance
+                    </button>
+                    
+                    <p class="text-xs text-gray-500 text-center mt-4">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Hospital staff will contact you within 2 minutes
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="patient-dashboard.js"></script>
+</body>
+</html>

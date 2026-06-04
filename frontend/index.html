@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        .pulse { animation: pulse 2s infinite; }
+        .gradient-bg { background: linear-gradient(135deg, #4F46E5 0%, #10B981 100%); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div id="splashScreen" class="fixed inset-0 gradient-bg flex flex-col items-center justify-center z-50 transition-opacity duration-500">
+        <div class="text-white text-center">
+            <i class="fas fa-heartbeat text-6xl mb-4 pulse"></i>
+            <h1 class="text-4xl font-bold mb-2">MediCare+</h1>
+            <p class="text-xl opacity-90">Patient Management System</p>
+            <div class="mt-8">
+                <div class="inline-block w-64 bg-white bg-opacity-20 h-2 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-white transition-all duration-1000" style="width: 0%"></div>
+                </div>
+            </div>
+            <p class="mt-4 text-sm opacity-80">Loading system modules...</p>
+        </div>
+    </div>
+
+    <div id="loginPage" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-md w-full fade-in">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="gradient-bg p-8 text-center">
+                    <i class="fas fa-hospital-user text-white text-5xl mb-4"></i>
+                    <h2 class="text-3xl font-bold text-white">Welcome Back</h2>
+                    <p class="text-white opacity-90 mt-2">Sign in to continue</p>
+                </div>
+                
+                <div class="p-8">
+                    <div id="errorMessage" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+                        Invalid credentials. Please try again.
+                    </div>
+                    
+                    <form id="loginForm">
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-semibold mb-2">Email Address</label>
+                            <div class="relative">
+                                <i class="fas fa-envelope absolute left-3 top-3 text-gray-400"></i>
+                                <input type="email" id="email" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Enter your email" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-semibold mb-2">Password</label>
+                            <div class="relative">
+                                <i class="fas fa-lock absolute left-3 top-3 text-gray-400"></i>
+                                <input type="password" id="password" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Enter your password" required>
+                                <button type="button" id="togglePassword" class="absolute right-3 top-3 text-gray-400">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-semibold mb-2">Login As</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <button type="button" id="adminBtn" class="role-btn py-3 px-4 border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-semibold rounded-xl transition flex items-center justify-center">
+                                    <i class="fas fa-user-shield mr-2"></i> Administrator
+                                </button>
+                                <button type="button" id="patientBtn" class="role-btn py-3 px-4 border-2 border-gray-300 text-gray-600 font-semibold rounded-xl transition flex items-center justify-center">
+                                    <i class="fas fa-user mr-2"></i> Patient
+                                </button>
+                            </div>
+                            <input type="hidden" id="role" value="">
+                        </div>
+                        
+                        <button type="submit" class="w-full gradient-bg text-white font-bold py-3 px-4 rounded-xl hover:opacity-90 transition flex items-center justify-center">
+                            <i class="fas fa-sign-in-alt mr-2"></i> Sign In
+                        </button>
+                    </form>
+                    
+                    <div class="mt-6 pt-6 border-t border-gray-200 text-center">
+                        <p class="text-gray-600 text-sm">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Login as administrator to your PMS
+                        </p>
+                        <p class="text-gray-600 text-sm mt-1">
+                            Patient accounts are created by administrator
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 text-center">
+                <p class="text-gray-600">
+                    <i class="fas fa-heart text-red-400 mr-1"></i>
+                    Developers: Ayesha Zafar , Umme Hani , Aatazaz Hussain
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

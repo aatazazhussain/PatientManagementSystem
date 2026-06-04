@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Doctors - PMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar { transition: all 0.3s; }
+        .modal { backdrop-filter: blur(5px); }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .doctor-card { transition: all 0.3s; }
+        .doctor-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .specialty-card { background: linear-gradient(135deg, var(--start) 0%, var(--end) 100%); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="flex">
+        <div class="sidebar w-64 bg-gradient-to-b from-indigo-900 to-indigo-800 text-white min-h-screen p-6">
+            <div class="flex items-center mb-10">
+                <i class="fas fa-heartbeat text-3xl text-emerald-400 mr-3"></i>
+                <h1 class="text-2xl font-bold">MediCare+</h1>
+            </div>
+            
+            <div class="mb-8 p-4 bg-indigo-800 rounded-xl">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-r from-amber-400 to-amber-500 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-user-shield text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold" id="adminName">System Admin</p>
+                        <p class="text-indigo-300 text-sm">Administrator</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="space-y-2">
+                <a href="admin-dashboard.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-tachometer-alt mr-3"></i>Dashboard
+                </a>
+                <a href="manage-patients.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-users mr-3"></i>Manage Patients
+                </a>
+                <a href="#" class="block p-3 bg-indigo-700 rounded-xl font-semibold">
+                    <i class="fas fa-user-md mr-3"></i>Manage Doctors
+                </a>
+                <a href="manage-appointmentSlots.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-calendar-alt mr-3"></i>Appointment Slots
+                </a>
+                <a href="receipt.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-receipt mr-3"></i>Generate Receipt
+                </a>
+                <button id="logoutBtn" class="w-full mt-10 p-3 bg-rose-600 hover:bg-rose-700 rounded-xl transition text-left">
+                    <i class="fas fa-sign-out-alt mr-3"></i>Logout
+                </button>
+            </nav>
+        </div>
+        
+        <div class="flex-1 p-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Manage Doctors</h2>
+                    <p class="text-gray-600">Add, update, or remove doctor profiles</p>
+                </div>
+                <button id="addDoctorBtn" class="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold py-3 px-6 rounded-xl transition flex items-center">
+                    <i class="fas fa-user-md mr-2"></i> Add New Doctor
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="specialty-card doctor-card bg-white rounded-2xl shadow-lg p-6" style="--start: #4F46E5; --end: #7C3AED;">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="text-white">
+                            <p class="text-sm opacity-90">Cardiology</p>
+                            <p class="text-2xl font-bold"></p>
+                        </div>
+                        <i class="fas fa-heart text-2xl opacity-80 text-white"></i>
+                    </div>
+                    <div class="text-white text-sm opacity-90">
+                        <i class="fas fa-user-clock mr-2"></i>cardiology staff
+                    </div>
+                </div>
+                
+                <div class="specialty-card doctor-card bg-white rounded-2xl shadow-lg p-6" style="--start: #10B981; --end: #059669;">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="text-white">
+                            <p class="text-sm opacity-90">Neurology</p>
+                            <p class="text-2xl font-bold"></p>
+                        </div>
+                        <i class="fas fa-brain text-2xl opacity-80 text-white"></i>
+                    </div>
+                    <div class="text-white text-sm opacity-90">
+                        <i class="fas fa-user-clock mr-2"></i>Neurology Staff
+                    </div>
+                </div>
+                
+                <div class="specialty-card doctor-card bg-white rounded-2xl shadow-lg p-6" style="--start: #F59E0B; --end: #D97706;">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="text-white">
+                            <p class="text-sm opacity-90">Orthopedics</p>
+                            <p class="text-2xl font-bold"></p>
+                        </div>
+                        <i class="fas fa-bone text-2xl opacity-80 text-white"></i>
+                    </div>
+                    <div class="text-white text-sm opacity-90">
+                        <i class="fas fa-user-clock mr-2"></i>Orthopedy Staff
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                    <div class="relative w-full md:w-auto mb-4 md:mb-0">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        <input type="text" id="searchDoctor" class="pl-10 pr-4 py-3 border border-gray-300 rounded-xl w-full md:w-80 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Search doctors by name or specialty...">
+                    </div>
+                    <div class="flex space-x-3">
+                        <select id="filterSpecialty" class="border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                            <option value="">All Specialties</option>
+                            <option value="cardiology">Cardiology</option>
+                            <option value="neurology">Neurology</option>
+                            <option value="orthopedics">Orthopedics</option>
+                            <option value="dermatology">Dermatology</option>
+                            <option value="pediatrics">Pediatrics</option>
+                        </select>
+                        <button id="refreshBtn" class="bg-gray-100 hover:bg-gray-200 text-gray-700 p-3 rounded-xl transition">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="doctorsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="doctor-card bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-2xl p-6 text-center">
+                        <div class="w-20 h-20 bg-gradient-to-r from-indigo-400 to-indigo-500 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold">DS</div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-1"></h3>
+                        <p class="text-indigo-600 font-semibold mb-3"></p>
+                        <div class="flex items-center justify-center text-gray-600 mb-4">
+                            <i class="fas fa-graduation-cap mr-2"></i>
+                            <span>MD, Cardiology</span>
+                        </div>
+                        <div class="flex justify-center space-x-3">
+                            <button class="edit-doc-btn p-2 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition" data-id="1">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete-doc-btn p-2 bg-rose-100 text-rose-700 rounded-lg hover:bg-rose-200 transition" data-id="1">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center mt-8 pt-8 border-t border-gray-200">
+                    <div class="text-gray-600">
+                        Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> doctors
+                    </div>
+                    <div class="flex space-x-2">
+                        <button id="prevPage" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition disabled:opacity-50" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="flex items-center space-x-1">
+                            <button class="page-btn w-10 h-10 rounded-lg bg-indigo-600 text-white">1</button>
+                        </div>
+                        <button id="nextPage" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition disabled:opacity-50" disabled>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="doctorModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden modal">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto fade-in">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-800" id="modalTitle">Add New Doctor</h3>
+                    <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="doctorForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Full Name *</label>
+                        <input type="text" id="name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Email Address *</label>
+                        <input type="email" id="email" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Phone Number *</label>
+                        <input type="tel" id="phone" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Specialization *</label>
+                        <select id="specialization" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                            <option value="">Select Specialty</option>
+                            <option value="cardiology">Cardiology</option>
+                            <option value="neurology">Neurology</option>
+                            <option value="orthopedics">Orthopedics</option>
+                            <option value="dermatology">Dermatology</option>
+                            <option value="pediatrics">Pediatrics</option>
+                            <option value="gynecology">Gynecology</option>
+                            <option value="psychiatry">Psychiatry</option>
+                            <option value="ophthalmology">Ophthalmology</option>
+                            <option value="dentistry">Dentistry</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Qualification *</label>
+                        <input type="text" id="qualification" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="MD, MBBS, etc." required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Experience (Years) *</label>
+                        <input type="number" id="experience" min="0" max="50" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Consultation Fee ($) *</label>
+                        <input type="number" id="fee" min="0" step="0.01" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Available Days *</label>
+                        <select id="availableDays" multiple class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                            <option value="monday">Monday</option>
+                            <option value="tuesday">Tuesday</option>
+                            <option value="wednesday">Wednesday</option>
+                            <option value="thursday">Thursday</option>
+                            <option value="friday">Friday</option>
+                            <option value="saturday">Saturday</option>
+                            <option value="sunday">Sunday</option>
+                        </select>
+                        <p class="text-sm text-gray-500 mt-1">Hold Ctrl/Cmd to select multiple</p>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">Biography (Optional)</label>
+                    <textarea id="bio" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Brief professional background..."></textarea>
+                </div>
+                
+                <div class="flex justify-end space-x-4">
+                    <button type="button" id="cancelBtn" class="px-6 py-3 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition">Cancel</button>
+                    <button type="submit" id="saveBtn" class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-semibold rounded-xl hover:opacity-90 transition">Save Doctor</button>
+                </div>
+                <input type="hidden" id="doctorId" value="">
+            </form>
+        </div>
+    </div>
+
+    <script src="manage-doctors.js"></script>
+</body>
+</html>

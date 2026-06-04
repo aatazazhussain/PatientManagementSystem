@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Patients - PMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar { transition: all 0.3s; }
+        .modal { backdrop-filter: blur(5px); }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .status-active { background: linear-gradient(135deg, #10B981 0%, #34D399 100%); }
+        .status-inactive { background: linear-gradient(135deg, #6B7280 0%, #9CA3AF 100%); }
+        .status-pending { background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="flex">
+        <div class="sidebar w-64 bg-gradient-to-b from-indigo-900 to-indigo-800 text-white min-h-screen p-6">
+            <div class="flex items-center mb-10">
+                <i class="fas fa-heartbeat text-3xl text-emerald-400 mr-3"></i>
+                <h1 class="text-2xl font-bold">MediCare+</h1>
+            </div>
+            
+            <div class="mb-8 p-4 bg-indigo-800 rounded-xl">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-r from-amber-400 to-amber-500 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-user-shield text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold" id="adminName">System Admin</p>
+                        <p class="text-indigo-300 text-sm">Administrator</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="space-y-2">
+                <a href="admin-dashboard.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-tachometer-alt mr-3"></i>Dashboard
+                </a>
+                <a href="#" class="block p-3 bg-indigo-700 rounded-xl font-semibold">
+                    <i class="fas fa-users mr-3"></i>Manage Patients
+                </a>
+                <a href="manage-doctors.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-user-md mr-3"></i>Manage Doctors
+                </a>
+                <a href="manage-appointmentSlots.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-calendar-alt mr-3"></i>Appointment Slots
+                </a>
+                <a href="receipt.html" class="block p-3 hover:bg-indigo-700 rounded-xl transition">
+                    <i class="fas fa-receipt mr-3"></i>Generate Receipt
+                </a>
+                <button id="logoutBtn" class="w-full mt-10 p-3 bg-rose-600 hover:bg-rose-700 rounded-xl transition text-left">
+                    <i class="fas fa-sign-out-alt mr-3"></i>Logout
+                </button>
+            </nav>
+        </div>
+        
+        <div class="flex-1 p-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Manage Patients</h2>
+                    <p class="text-gray-600">Add, update, or remove patient accounts</p>
+                </div>
+                <button id="addPatientBtn" class="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold py-3 px-6 rounded-xl transition flex items-center">
+                    <i class="fas fa-user-plus mr-2"></i> Add New Patient
+                </button>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                    <div class="relative w-full md:w-auto mb-4 md:mb-0">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        <input type="text" id="searchPatient" class="pl-10 pr-4 py-3 border border-gray-300 rounded-xl w-full md:w-80 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Search patients by name or email...">
+                    </div>
+                    <div class="flex space-x-3">
+                        <select id="filterStatus" class="border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                        <button id="refreshBtn" class="bg-gray-100 hover:bg-gray-200 text-gray-700 p-3 rounded-xl transition">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-4 px-2 font-semibold text-gray-700">Patient ID</th>
+                                <th class="text-left py-4 px-2 font-semibold text-gray-700">Patient Info</th>
+                                <th class="text-left py-4 px-2 font-semibold text-gray-700">Contact</th>
+                                <th class="text-left py-4 px-2 font-semibold text-gray-700">Status</th>
+                                <th class="text-left py-4 px-2 font-semibold text-gray-700">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientsTable">
+                            <tr class="border-b border-gray-100">
+                                <td colspan="5" class="py-8 text-center text-gray-500">
+                                    <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                                    <p>Loading patients...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="flex justify-between items-center mt-6 pt-6 border-t border-gray-200">
+                    <div class="text-gray-600">
+                        Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> patients
+                    </div>
+                    <div class="flex space-x-2">
+                        <button id="prevPage" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition disabled:opacity-50" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="flex items-center space-x-1">
+                            <button class="page-btn w-10 h-10 rounded-lg bg-indigo-600 text-white">1</button>
+                        </div>
+                        <button id="nextPage" class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition disabled:opacity-50" disabled>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="patientModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden modal">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto fade-in">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-800" id="modalTitle">Add New Patient</h3>
+                    <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="patientForm" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Full Name *</label>
+                        <input type="text" id="name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Email Address *</label>
+                        <input type="email" id="email" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Phone Number *</label>
+                        <input type="tel" id="phone" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Date of Birth *</label>
+                        <input type="date" id="dob" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Gender *</label>
+                        <select id="gender" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Blood Group</label>
+                        <select id="bloodGroup" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">Address</label>
+                    <textarea id="address" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"></textarea>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Emergency Contact</label>
+                        <input type="text" id="emergencyContact" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Status *</label>
+                        <select id="status" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" required>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 p-4 rounded-xl mb-6">
+                    <h4 class="font-bold text-gray-700 mb-3">Medical History (Optional)</h4>
+                    <textarea id="medicalHistory" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Add initial medical history, allergies, or chronic conditions..."></textarea>
+                </div>
+                
+                <div class="flex justify-end space-x-4">
+                    <button type="button" id="cancelBtn" class="px-6 py-3 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition">Cancel</button>
+                    <button type="submit" id="saveBtn" class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-semibold rounded-xl hover:opacity-90 transition">Save Patient</button>
+                </div>
+                <input type="hidden" id="patientId" value="">
+            </form>
+        </div>
+    </div>
+
+    <div id="medicalHistoryModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden modal">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto fade-in">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-800">Medical History</h3>
+                    <button id="closeHistoryModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div id="historyList" class="space-y-4 mb-6">
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <div class="flex justify-between items-start mb-2">
+                            <p class="font-bold text-gray-800">Initial Registration</p>
+                            <span class="text-sm text-gray-500">Today</span>
+                        </div>
+                        <p class="text-gray-600">Patient registered in the system.</p>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-200 pt-6">
+                    <h4 class="font-bold text-gray-700 mb-3">Add New Medical Record</h4>
+                    <form id="addHistoryForm">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Diagnosis/Treatment</label>
+                            <textarea id="newDiagnosis" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Enter diagnosis or treatment details..." required></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Prescription (Optional)</label>
+                            <textarea id="newPrescription" rows="2" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" placeholder="Enter prescription details..."></textarea>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white font-semibold rounded-xl hover:opacity-90 transition">Add Record</button>
+                        </div>
+                        <input type="hidden" id="historyPatientId" value="">
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="manage-patients.js"></script>
+</body>
+</html>

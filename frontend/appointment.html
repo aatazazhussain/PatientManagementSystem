@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Appointments - PMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      .sidebar {
+        transition: all 0.3s;
+      }
+      .modal {
+        backdrop-filter: blur(5px);
+      }
+      .fade-in {
+        animation: fadeIn 0.3s ease-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .appointment-card {
+        transition: all 0.3s;
+      }
+      .appointment-card:hover {
+        transform: translateY(-3px);
+      }
+      .appointment-confirmed {
+        border-left: 5px solid #10b981;
+      }
+      .appointment-pending {
+        border-left: 5px solid #f59e0b;
+      }
+      .appointment-cancelled {
+        border-left: 5px solid #6b7280;
+      }
+      .appointment-emergency {
+        border-left: 5px solid #ef4444;
+      }
+      .calendar-day {
+        transition: all 0.2s;
+      }
+      .calendar-day:hover {
+        transform: scale(1.05);
+      }
+      .calendar-day.selected {
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+      }
+      .slot-available {
+        background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+      }
+      .slot-booked {
+        background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+    <div class="flex">
+      <div
+        class="sidebar w-64 bg-gradient-to-b from-emerald-900 to-emerald-800 text-white min-h-screen p-6"
+      >
+        <div class="flex items-center mb-10">
+          <i class="fas fa-heartbeat text-3xl text-amber-400 mr-3"></i>
+          <h1 class="text-2xl font-bold">MediCare+</h1>
+        </div>
+
+        <div class="mb-8 p-4 bg-emerald-800 rounded-xl">
+          <div class="flex items-center">
+            <div
+              class="w-12 h-12 bg-gradient-to-r from-amber-400 to-amber-500 rounded-full flex items-center justify-center mr-3"
+            >
+              <i class="fas fa-user text-white text-xl"></i>
+            </div>
+            <div>
+              <p class="font-semibold" id="patientName">Loading...</p>
+              <p class="text-emerald-300 text-sm">Patient</p>
+            </div>
+          </div>
+        </div>
+
+        <nav class="space-y-2">
+          <a
+            href="patient-dashboard.html"
+            class="block p-3 hover:bg-emerald-700 rounded-xl transition"
+          >
+            <i class="fas fa-tachometer-alt mr-3"></i>Dashboard
+          </a>
+          <a
+            href="patient-info.html"
+            class="block p-3 hover:bg-emerald-700 rounded-xl transition"
+          >
+            <i class="fas fa-user-circle mr-3"></i>My Profile
+          </a>
+          <a href="#" class="block p-3 bg-emerald-700 rounded-xl font-semibold">
+            <i class="fas fa-calendar-check mr-3"></i>Appointments
+          </a>
+          <a
+            href="payment.html"
+            class="block p-3 hover:bg-emerald-700 rounded-xl transition"
+          >
+            <i class="fas fa-credit-card mr-3"></i>Payments
+          </a>
+          <button
+            id="logoutBtn"
+            class="w-full mt-10 p-3 bg-rose-600 hover:bg-rose-700 rounded-xl transition text-left"
+          >
+            <i class="fas fa-sign-out-alt mr-3"></i>Logout
+          </button>
+        </nav>
+
+        <div class="mt-10 pt-6 border-t border-emerald-700">
+          <p class="text-emerald-300 text-sm">
+            <i class="fas fa-shield-alt mr-2"></i>
+            Health Record:
+            <span class="text-amber-400 font-semibold">Protected</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex-1 p-8">
+        <div class="flex justify-between items-center mb-8">
+          <div>
+            <h2 class="text-3xl font-bold text-gray-800">Appointments</h2>
+            <p class="text-gray-600">Manage your medical appointments</p>
+          </div>
+          <button
+            id="newAppointmentBtn"
+            class="bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-semibold py-3 px-6 rounded-xl transition flex items-center"
+          >
+            <i class="fas fa-plus-circle mr-2"></i> New Appointment
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+          <div class="lg:col-span-2">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+              <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">
+                  Upcoming Appointments
+                </h3>
+                <div class="flex space-x-3">
+                  <select
+                    id="filterStatus"
+                    class="border border-gray-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+                  >
+                    <option value="">All Status</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="pending">Pending</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                  <button
+                    id="refreshAppointments"
+                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 p-2 rounded-xl transition"
+                  >
+                    <i class="fas fa-redo"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div id="appointmentsList" class="space-y-4">
+                <div class="text-center py-8 text-gray-500">
+                  <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                  <p>Loading appointments...</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 mt-8">
+              <h3 class="text-xl font-bold text-gray-800 mb-6">
+                Appointment History
+              </h3>
+              <div id="appointmentHistory" class="space-y-4">
+                <div class="text-center py-8 text-gray-500">
+                  <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                  <p>Loading appointment history...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+              <h3 class="text-xl font-bold text-gray-800 mb-6">
+                Quick Calendar
+              </h3>
+              <div class="text-center mb-4">
+                <div class="flex items-center justify-between mb-4">
+                  <button
+                    id="prevMonth"
+                    class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition"
+                  >
+                    <i class="fas fa-chevron-left"></i>
+                  </button>
+                  <h4 id="currentMonth" class="font-semibold text-gray-700">
+                    Loading...
+                  </h4>
+                  <button
+                    id="nextMonth"
+                    class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition"
+                  >
+                    <i class="fas fa-chevron-right"></i>
+                  </button>
+                </div>
+                <div class="grid grid-cols-7 gap-1 mb-2">
+                  <div
+                    class="text-center text-xs font-semibold text-gray-500 py-1"
+                  >
+                    S
+                  </div>
+                  <div
+                    class="text-center text-xs font-semibold text-gray-500 py-1"
+                  >
+                    M
+                  </div>
+                  <div
+                    class="text-center text-xs font-semibold text-gray-500 py-1"
+                  >
+                    T
+                  </div>
+                  <div
+                    class="text-center text-xs font-semibold text-gray-500 py-1"
+                  >
+                    W
+                  </div>
+                  <div
+                    class="text-center text-xs font-semibold text-gray-500 py-1"
+                  >
+                    T
+                  </div>
+                  <div
+                    class="text-center text-xs font-semibold text-gray-500 py-1"
+                  >
+                    F
+                  </div>
+                  <div
+                    class="text-center text-xs font-semibold text-gray-500 py-1"
+                  >
+                    S
+                  </div>
+                </div>
+                <div id="calendarDays" class="grid grid-cols-7 gap-1">
+                  <div class="text-center py-2 text-gray-500">Loading...</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+              <h3 class="text-xl font-bold text-gray-800 mb-6">
+                Available Doctors
+              </h3>
+              <div id="doctorsList" class="space-y-4">
+                <div class="text-center py-8 text-gray-500">
+                  <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                  <p>Loading available doctors...</p>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl p-6"
+            >
+              <h3 class="text-xl font-bold mb-4">Appointment Tips</h3>
+              <ul class="space-y-2 text-sm">
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle mt-1 mr-3"></i>
+                  <span>Arrive 15 minutes early</span>
+                </li>
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle mt-1 mr-3"></i>
+                  <span>Bring your insurance card</span>
+                </li>
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle mt-1 mr-3"></i>
+                  <span>Prepare your questions in advance</span>
+                </li>
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle mt-1 mr-3"></i>
+                  <span>Bring current medications list</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-gray-800">
+              Emergency Appointment
+            </h3>
+            <button
+              id="emergencyAppointmentBtn"
+              class="bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white font-semibold py-3 px-6 rounded-xl transition flex items-center"
+            >
+              <i class="fas fa-ambulance mr-2"></i> Request Emergency
+            </button>
+          </div>
+          <p class="text-gray-600 mb-4">
+            For urgent medical needs, request an emergency appointment. Hospital
+            staff will prioritize your request and contact you immediately.
+          </p>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-4">
+            <div class="flex items-start">
+              <i
+                class="fas fa-exclamation-triangle text-rose-600 text-xl mt-1 mr-3"
+              ></i>
+              <div>
+                <p class="font-bold text-rose-800">
+                  Emergency Contact Information
+                </p>
+                <p class="text-sm text-gray-700">
+                  Hospital: (123) 456-7890 • Ambulance: 911
+                </p>
+                <p class="text-sm text-gray-700">
+                  Emergency appointments are available 24/7
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="bookModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden modal"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto fade-in"
+      >
+        <div class="p-6 border-b border-gray-200">
+          <div class="flex justify-between items-center">
+            <h3 class="text-2xl font-bold text-gray-800" id="modalTitle">
+              Book New Appointment
+            </h3>
+            <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+              <i class="fas fa-times text-2xl"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <div class="mb-8">
+            <div class="flex space-x-4 mb-6">
+              <button
+                class="step-btn px-6 py-3 bg-emerald-600 text-white font-semibold rounded-xl"
+                data-step="1"
+              >
+                1. Select Doctor
+              </button>
+              <button
+                class="step-btn px-6 py-3 bg-gray-200 text-gray-700 font-semibold rounded-xl"
+                data-step="2"
+              >
+                2. Choose Date & Time
+              </button>
+              <button
+                class="step-btn px-6 py-3 bg-gray-200 text-gray-700 font-semibold rounded-xl"
+                data-step="3"
+              >
+                3. Confirm Details
+              </button>
+            </div>
+
+            <div id="step1" class="step-content">
+              <h4 class="text-lg font-bold text-gray-800 mb-6">
+                Select a Doctor
+              </h4>
+              <div
+                class="grid grid-cols-1 md:grid-cols-2 gap-6"
+                id="doctorOptionsContainer"
+              >
+                <!-- Doctor options will be dynamically added here -->
+                <div class="text-center py-8 text-gray-500">
+                  <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                  <p>Loading doctors...</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="step2" class="step-content hidden">
+              <h4 class="text-lg font-bold text-gray-800 mb-6">
+                Select Date & Time
+              </h4>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                  <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2"
+                      >Select Date</label
+                    >
+                    <input
+                      type="date"
+                      id="appointmentDate"
+                      class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-gray-700 font-semibold mb-2"
+                      >Select Time Slot</label
+                    >
+                    <div id="timeSlots" class="grid grid-cols-2 gap-3">
+                      <div class="text-center py-4 text-gray-500">
+                        <i class="fas fa-sync-alt fa-spin mb-2"></i>
+                        <p>Select a date first</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div class="bg-gray-50 rounded-xl p-6">
+                    <h5 class="font-bold text-gray-800 mb-4">
+                      Selected Doctor
+                    </h5>
+                    <div id="selectedDoctorPreview" class="mb-6">
+                      <p class="text-gray-600">No doctor selected</p>
+                    </div>
+                    <div class="border-t border-gray-300 pt-6">
+                      <h5 class="font-bold text-gray-800 mb-2">
+                        Appointment Details
+                      </h5>
+                      <div class="space-y-2 text-sm text-gray-600">
+                        <p>
+                          <span class="font-semibold">Date:</span>
+                          <span id="previewDate">Not selected</span>
+                        </p>
+                        <p>
+                          <span class="font-semibold">Time:</span>
+                          <span id="previewTime">Not selected</span>
+                        </p>
+                        <p>
+                          <span class="font-semibold">Duration:</span> 30
+                          minutes
+                        </p>
+                        <p>
+                          <span class="font-semibold">Fee:</span>
+                          <span id="previewFee">$0</span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="step3" class="step-content hidden">
+              <h4 class="text-lg font-bold text-gray-800 mb-6">
+                Confirm Appointment
+              </h4>
+              <div
+                class="bg-emerald-50 border border-emerald-200 rounded-xl p-6 mb-6"
+              >
+                <h5 class="font-bold text-emerald-800 mb-4">
+                  Appointment Summary
+                </h5>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <p class="text-gray-600 text-sm">Doctor</p>
+                    <p class="font-bold text-gray-800" id="confirmDoctor">
+                      Not selected
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-gray-600 text-sm">Date & Time</p>
+                    <p class="font-bold text-gray-800" id="confirmDateTime">
+                      Not selected
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-gray-600 text-sm">Type</p>
+                    <p class="font-bold text-gray-800" id="confirmType">
+                      Normal
+                    </p>
+                  </div>
+                  <div>
+                    <p class="text-gray-600 text-sm">Fee</p>
+                    <p class="font-bold text-gray-800" id="confirmFee">$0</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-2"
+                  >Reason for Visit</label
+                >
+                <textarea
+                  id="appointmentReason"
+                  rows="3"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+                  placeholder="Please describe the reason for your appointment..."
+                ></textarea>
+              </div>
+
+              <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-2"
+                  >Appointment Type</label
+                >
+                <div class="flex space-x-4">
+                  <label class="flex items-center">
+                    <input
+                      type="radio"
+                      name="appointmentType"
+                      value="normal"
+                      class="mr-2"
+                      checked
+                    />
+                    Normal
+                  </label>
+                  <label class="flex items-center">
+                    <input
+                      type="radio"
+                      name="appointmentType"
+                      value="emergency"
+                      class="mr-2"
+                    />
+                    Emergency
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between">
+            <button
+              id="prevStepBtn"
+              class="px-6 py-3 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition hidden"
+            >
+              <i class="fas fa-arrow-left mr-2"></i> Previous
+            </button>
+            <button
+              id="nextStepBtn"
+              class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white font-semibold rounded-xl hover:opacity-90 transition ml-auto"
+            >
+              Next Step <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="emergencyModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden modal"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md fade-in">
+        <div class="p-6 border-b border-gray-200">
+          <div class="flex justify-between items-center">
+            <h3 class="text-2xl font-bold text-gray-800">
+              Emergency Appointment
+            </h3>
+            <button
+              id="closeEmergencyModal"
+              class="text-gray-500 hover:text-gray-700"
+            >
+              <i class="fas fa-times text-2xl"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <div class="text-center mb-6">
+            <div
+              class="w-20 h-20 bg-gradient-to-r from-rose-500 to-rose-600 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-3xl"
+            >
+              <i class="fas fa-ambulance"></i>
+            </div>
+            <p class="text-gray-700 mb-4">
+              This will notify hospital staff immediately for an emergency
+              appointment.
+            </p>
+          </div>
+
+          <div class="space-y-6">
+            <div>
+              <label class="block text-gray-700 font-semibold mb-2"
+                >Emergency Description *</label
+              >
+              <textarea
+                id="emergencyDescription"
+                rows="3"
+                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition"
+                placeholder="Describe your emergency situation..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-4">
+              <p class="font-bold text-rose-800 mb-2">Important Information</p>
+              <p class="text-sm text-gray-700">
+                • Hospital will contact you within 5 minutes
+              </p>
+              <p class="text-sm text-gray-700">
+                • Provide clear details for faster response
+              </p>
+              <p class="text-sm text-gray-700">
+                • Stay on the line if you're in critical condition
+              </p>
+            </div>
+
+            <div class="flex space-x-4">
+              <button
+                id="cancelEmergencyBtn"
+                class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition"
+              >
+                Cancel
+              </button>
+              <button
+                id="submitEmergencyBtn"
+                class="flex-1 px-6 py-3 bg-gradient-to-r from-rose-600 to-rose-700 text-white font-semibold rounded-xl hover:opacity-90 transition"
+              >
+                Request Emergency
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="appointment.js"></script>
+  </body>
+</html>
